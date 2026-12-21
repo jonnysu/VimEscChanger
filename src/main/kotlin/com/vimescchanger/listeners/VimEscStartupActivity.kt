@@ -10,7 +10,8 @@ import com.intellij.openapi.startup.StartupActivity
  */
 class VimEscStartupActivity : StartupActivity {
     override fun runActivity(project: Project) {
-        // Touching the service instantiates it and registers its AWT dispatcher.
+        // Touching the services instantiates them and registers their AWT dispatchers.
         EscapeImeListener.getInstance()
+        PopupVimNavigationListener.getInstance()
     }
 }

@@ -32,6 +32,7 @@ class VimEscConfigurable : Configurable {
     private lateinit var enabledCb: JCheckBox
     private lateinit var caretCb: JCheckBox
     private lateinit var statusCb: JCheckBox
+    private lateinit var popupVimCb: JCheckBox
     private lateinit var debugCb: JCheckBox
     private lateinit var debounceTf: JTextField
     private lateinit var suppressionTf: JTextField
@@ -52,6 +53,11 @@ class VimEscConfigurable : Configurable {
             }
             row {
                 checkBox("Show input method in status bar").apply { statusCb = component }
+            }
+            row {
+                checkBox("Use j/k to navigate popups (instead of search)")
+                    .apply { popupVimCb = component }
+                    .comment("In File Structure (Ctrl+F12) and other popups, j/k move down/up.")
             }
             row {
                 checkBox("Enable debug logging (idea.log)").apply { debugCb = component }
@@ -95,6 +101,7 @@ class VimEscConfigurable : Configurable {
         enabledCb.isSelected = s.enabled
         caretCb.isSelected = s.showCaretColor
         statusCb.isSelected = s.showStatusBarWidget
+        popupVimCb.isSelected = s.popupVimNavigation
         debugCb.isSelected = s.debugLogging
         debounceTf.text = s.debounceMs.toString()
         suppressionTf.text = s.suppressionMs.toString()
@@ -113,6 +120,7 @@ class VimEscConfigurable : Configurable {
             enabled = enabledCb.isSelected,
             showCaretColor = caretCb.isSelected,
             showStatusBarWidget = statusCb.isSelected,
+            popupVimNavigation = popupVimCb.isSelected,
             debugLogging = debugCb.isSelected,
             debounceMs = debounceTf.text.toIntOrNull() ?: 150,
             suppressionMs = suppressionTf.text.toIntOrNull() ?: 400,
