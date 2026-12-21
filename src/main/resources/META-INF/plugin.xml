@@ -1,0 +1,36 @@
+<idea-plugin>
+    <id>com.vimescchanger</id>
+    <name>vimEscChanger</name>
+    <vendor>vimEscChanger</vendor>
+
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <applicationService serviceImplementation="com.vimescchanger.settings.VimEscSettings"/>
+        <applicationService serviceImplementation="com.vimescchanger.listeners.EscapeImeListener"/>
+        <projectService serviceImplementation="com.vimescchanger.core.VimEscProjectService"/>
+
+        <configurable id="vimescchanger.settings"
+                      displayName="vimEscChanger"
+                      parentId="tools"
+                      implementation="com.vimescchanger.settings.VimEscConfigurable"/>
+
+        <postStartupActivity implementation="com.vimescchanger.listeners.VimEscStartupActivity"/>
+        <editorFactoryListener implementation="com.vimescchanger.listeners.VimEscEditorFactoryListener"/>
+        <applicationActivationListener implementation="com.vimescchanger.listeners.VimEscActivationListener"/>
+
+        <statusBarWidgetFactory id="vimescchanger.Status"
+                                implementation="com.vimescchanger.indicators.VimEscStatusBarWidgetFactory"
+                                displayName="vimEscChanger"/>
+    </extensions>
+
+    <actions>
+        <action id="VimEscChanger.Toggle"
+                class="com.vimescchanger.actions.ToggleVimEscAction"
+                text="vimEscChanger: Enable/Disable"
+                description="Toggle input-method switching on ESC">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift alt I"/>
+        </action>
+    </actions>
+</idea-plugin>
