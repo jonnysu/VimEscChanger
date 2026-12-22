@@ -37,12 +37,26 @@ class WindowsInputMethodSwitcher : InputMethodSwitcher {
     @Volatile
     private var logicalState: ImState = ImState.UNKNOWN
 
+    @Volatile
+    private var lastRawRead: String = ""
+
     private val imm32: Imm32Ext get() = NativeLibs.imm32
     private val user32 get() = NativeLibs.user32
 
     override fun isSupported(): Boolean = SystemInfo.isWindows
 
     override fun current(): ImState = logicalState
+
+    /** Live read from the window's own input context, bypassing the cached logical state. */
+    override fun readCurrent(windowHandle: Long): ImState {
+        if (windowHandle == 0L) return ImState.UNKNOWN
+        return try {
+            readState(Pointer.createConstant(windowHandle))
+        } catch (t: Throwable) {
+            VimEscLogger.warn("readCurrent failed", t)
+            ImState.UNKNOWN
+        }
+    }
 
     override fun switchTo(target: ImTarget, windowHandle: Long): SwitchResult {
         if (target == ImTarget.PREVIOUS) {
@@ -89,7 +103,11 @@ class WindowsInputMethodSwitcher : InputMethodSwitcher {
             val sent = IntByReference()
             if (!imm32.ImmGetConversionStatus(himc, conv, sent)) return ImState.UNKNOWN
             val opened = imm32.ImmGetOpenStatus(himc)
-            VimEscLogger.info("readState: conv=${conv.value.toString(16)} open=$opened")
+            val raw = "${conv.value.toString(16)}/$opened"
+            if (raw != lastRawRead) {
+                lastRawRead = raw
+                VimEscLogger.info("readState: conv=${conv.value.toString(16)} open=$opened")
+            }
             return when {
                 !opened -> ImState.ENGLISH
                 (conv.value and WinLang.IME_CMODE_NATIVE) != 0 -> ImState.CHINESE

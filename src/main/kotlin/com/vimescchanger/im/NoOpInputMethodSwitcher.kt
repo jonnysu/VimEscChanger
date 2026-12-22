@@ -11,6 +11,8 @@ class NoOpInputMethodSwitcher : InputMethodSwitcher {
 
     override fun current(): ImState = ImState.UNKNOWN
 
+    override fun readCurrent(windowHandle: Long): ImState = ImState.UNKNOWN
+
     override fun switchTo(target: ImTarget, windowHandle: Long): SwitchResult {
         VimEscLogger.debug("No-op switcher: $target ignored")
         return SwitchResult(false, ImState.UNKNOWN, "unsupported platform")

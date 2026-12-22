@@ -4,8 +4,11 @@ idea 插件：使用 IdeaVim 时按下 ESC 自动切换到英文输入法；并�
 
 1. **ESC 切英文**：按 ESC（Vim 退出插入模式）时自动把 Windows 输入法切到英文。
 2. **弹窗 j/k 导航**：在结构弹窗等 JBPopup 中按 `j` 向下、`k` 向上移动选中项，替代默认的"字母即搜索"行为；无修饰键时才生效，不影响编辑器里正常输入 j/k 或 IdeaVim 普通模式命令。
+3. **中英文光标颜色**：英文绿、中文红、关闭灰。后台每 100ms 轮询 OS 输入法状态，按 Shift / Ctrl+Space 切换后颜色立即变化，不必等到敲字符；ESC 切英文时立即刷新。
 
-设置里 `Settings > Tools > vimEscChanger` 中 "Use j/k to navigate popups (instead of search)" 可开关第二个功能（默认开启）。
+设置里 `Settings > Tools > vimEscChanger` 中 "Use j/k to navigate popups (instead of search)" 和 "Tint caret by current input method" 分别控制弹窗导航和光标颜色（默认开启）。
+
+> 注意：微软拼音是 TSF 输入法，IMM 兼容层读回的状态可能失真。若颜色不随切换变化，开启 "Enable debug logging" 后查看 idea.log 中的 `readState: conv=... open=...` 与 `IME poll -> ...`，把值发来以便调整读取逻辑。
 
 ## 构建
 

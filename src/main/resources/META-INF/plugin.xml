@@ -9,6 +9,7 @@
         <applicationService serviceImplementation="com.vimescchanger.settings.VimEscSettings"/>
         <applicationService serviceImplementation="com.vimescchanger.listeners.EscapeImeListener"/>
         <applicationService serviceImplementation="com.vimescchanger.listeners.PopupVimNavigationListener"/>
+        <applicationService serviceImplementation="com.vimescchanger.listeners.CaretColorPollingService"/>
         <projectService serviceImplementation="com.vimescchanger.core.VimEscProjectService"/>
 
         <configurable id="vimescchanger.settings"

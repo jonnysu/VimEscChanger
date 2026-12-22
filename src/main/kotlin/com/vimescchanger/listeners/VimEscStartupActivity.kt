@@ -13,5 +13,6 @@ class VimEscStartupActivity : StartupActivity {
         // Touching the services instantiates them and registers their AWT dispatchers.
         EscapeImeListener.getInstance()
         PopupVimNavigationListener.getInstance()
+        CaretColorPollingService.getInstance()
     }
 }

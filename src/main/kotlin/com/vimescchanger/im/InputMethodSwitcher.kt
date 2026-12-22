@@ -9,6 +9,8 @@ import com.vimescchanger.model.SwitchResult
 interface InputMethodSwitcher {
     fun isSupported(): Boolean
     fun current(): ImState
+    /** Read the live OS IME state from the given window handle (call on EDT). */
+    fun readCurrent(windowHandle: Long): ImState
     fun switchTo(target: ImTarget, windowHandle: Long): SwitchResult
     fun restore()
 }
