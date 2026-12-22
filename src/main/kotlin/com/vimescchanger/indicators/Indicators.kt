@@ -30,8 +30,13 @@ object CaretIndicator {
             ImState.UNKNOWN -> null
         } ?: return
         editor.caretModel.allCarets.forEach { caret ->
+            // Preserve the existing shape/weight/thickness (IdeaVim sets a BLOCK
+            // caret in normal mode) and change only the color. Overwriting with
+            // Weight.NORMAL here turns the block caret into a bar, looking like
+            // insert mode just moved the caret.
+            val current = caret.visualAttributes
             caret.setVisualAttributes(
-                CaretVisualAttributes(color, CaretVisualAttributes.Weight.NORMAL)
+                CaretVisualAttributes(color, current.weight, current.shape, current.thickness)
             )
         }
     }

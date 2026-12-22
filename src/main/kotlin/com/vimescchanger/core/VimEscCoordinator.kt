@@ -30,7 +30,11 @@ object VimEscCoordinator {
     /** Called on ESC: ensure the IME is in English (no-op if already English). */
     fun onEscape() {
         if (!settings.enabled) return
-        val result = switcher.switchTo(ImTarget.ENGLISH, 0L)
+        // Called from the AWT dispatcher on the EDT. Resolve the focused window's
+        // handle rather than relying on GetForegroundWindow(), which in Android
+        // Studio may point at a tool window / emulator instead of the editor.
+        val handle = WinWindowHandle.ofFocusedComponent()
+        val result = switcher.switchTo(ImTarget.ENGLISH, handle)
         VimEscLogger.info(
             "onEscape -> ENGLISH ok=${result.ok} observed=${result.observed} detail=${result.detail}"
         )

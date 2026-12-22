@@ -8,7 +8,10 @@ idea 插件：使用 IdeaVim 时按下 ESC 自动切换到英文输入法；并�
 
 设置里 `Settings > Tools > vimEscChanger` 中 "Use j/k to navigate popups (instead of search)" 和 "Tint caret by current input method" 分别控制弹窗导航和光标颜色（默认开启）。
 
-> 注意：微软拼音是 TSF 输入法，IMM 兼容层读回的状态可能失真。若颜色不随切换变化，开启 "Enable debug logging" 后查看 idea.log 中的 `readState: conv=... open=...` 与 `IME poll -> ...`，把值发来以便调整读取逻辑。
+> 兼容性说明：
+> - IME 状态读取与 ESC 切换都基于**当前焦点组件所在窗口**的 HWND，而非 `GetForegroundWindow()`。这修复了 Android Studio 中前台窗口可能是工具窗口/模拟器导致的状态读错、ESC 切不动的问题（IDEA 中两者一致，故表现正常）。
+> - 光标着色保留 IdeaVim 的 caret shape（normal 模式为方块），只改颜色，避免 j/k 移动后光标被变成竖线（误像 insert 模式）。
+> - 微软拼音是 TSF 输入法，IMM 兼容层读回的状态可能失真。若颜色仍不随切换变化，开启 "Enable debug logging" 后查看 idea.log 中的 `readState: conv=... open=...` 与 `IME poll -> ...`，把值发来以便调整读取逻辑。
 
 ## 构建
 

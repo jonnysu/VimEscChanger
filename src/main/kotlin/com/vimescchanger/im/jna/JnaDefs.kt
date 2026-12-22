@@ -7,7 +7,9 @@ import com.sun.jna.WString
 import com.sun.jna.win32.W32APIOptions
 import com.sun.jna.ptr.IntByReference
 import com.sun.jna.win32.StdCallLibrary
+import java.awt.Component
 import java.awt.Window
+import java.awt.KeyboardFocusManager
 import javax.swing.SwingUtilities
 
 /** Win32 constants and HKL helpers. Pure functions here are unit-testable. */
@@ -83,8 +85,23 @@ object NativeLibs {
 
 /** Resolves the top-level native window handle for an editor (call on EDT). */
 object WinWindowHandle {
-    fun of(editor: Editor): Long {
-        val window: Window = SwingUtilities.getWindowAncestor(editor.contentComponent) ?: return 0L
+    fun of(editor: Editor): Long = ofComponent(editor.contentComponent)
+
+    /**
+     * Handle of the window owning the currently focused component (call on EDT).
+     *
+     * More reliable than GetForegroundWindow(): in Android Studio the foreground
+     * window can be a tool window / emulator / splash while the IME context that
+     * matters is the one attached to the focused Swing component.
+     */
+    fun ofFocusedComponent(): Long {
+        val focus: Component = KeyboardFocusManager.getCurrentKeyboardFocusManager().focusOwner
+            ?: return 0L
+        return ofComponent(focus)
+    }
+
+    private fun ofComponent(component: Component): Long {
+        val window: Window = SwingUtilities.getWindowAncestor(component) ?: return 0L
         JnaBootstrap.ensure()
         return Pointer.nativeValue(Native.getComponentPointer(window))
     }
