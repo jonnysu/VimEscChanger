@@ -81,6 +81,9 @@ class CaretColorPollingService : Disposable {
         lastState = state
     }
 
+    /** Last observed IME state, used to tint newly opened editors immediately. */
+    fun currentState(): ImState = lastState
+
     override fun dispose() {
         scheduler.shutdownNow()
     }

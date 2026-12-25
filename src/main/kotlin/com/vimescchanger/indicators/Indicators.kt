@@ -3,8 +3,7 @@ package com.vimescchanger.indicators
 import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.editor.CaretVisualAttributes
 import com.intellij.openapi.editor.Editor
-import com.intellij.openapi.fileEditor.FileEditorManager
-import com.intellij.openapi.fileEditor.TextEditor
+import com.intellij.openapi.editor.EditorFactory
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.wm.StatusBar
 import com.intellij.openapi.wm.StatusBarWidget
@@ -13,7 +12,6 @@ import com.intellij.openapi.wm.WindowManager
 import com.vimescchanger.model.ImState
 import com.vimescchanger.settings.VimEscSettings
 import java.awt.Color
-
 /** Tints the caret in a single editor according to the current input method. */
 object CaretIndicator {
     private val ENGLISH_COLOR = Color(0x4C, 0xAF, 0x50)
@@ -93,9 +91,11 @@ object IndicatorUpdater {
             }
         }
         if (VimEscSettings.getInstance().state.showCaretColor) {
-            FileEditorManager.getInstance(project).allEditors
-                .filterIsInstance<TextEditor>()
-                .forEach { CaretIndicator.apply(it.editor, state) }
+            // EditorFactory covers embedded editors too (Git diff / Compare views),
+            // which are not exposed as TextEditor in FileEditorManager.allEditors.
+            EditorFactory.getInstance().allEditors
+                .filter { !it.isDisposed && it.project == project }
+                .forEach { CaretIndicator.apply(it, state) }
         }
     }
 }

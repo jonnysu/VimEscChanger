@@ -1,8 +1,7 @@
 package com.vimescchanger.core
 
 import com.intellij.openapi.editor.Editor
-import com.intellij.openapi.fileEditor.FileEditorManager
-import com.intellij.openapi.fileEditor.TextEditor
+import com.intellij.openapi.editor.EditorFactory
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.ProjectManager
 import com.vimescchanger.im.Switchers
@@ -59,13 +58,9 @@ object VimEscCoordinator {
     fun onSettingsChanged() {
         VimEscLogger.debugEnabled = settings.debugLogging
         if (!settings.showCaretColor) {
-            ProjectManager.getInstance().openProjects
+            EditorFactory.getInstance().allEditors
                 .filter { !it.isDisposed }
-                .forEach { project ->
-                    FileEditorManager.getInstance(project).allEditors
-                        .filterIsInstance<TextEditor>()
-                        .forEach { CaretIndicator.clear(it.editor) }
-                }
+                .forEach { CaretIndicator.clear(it) }
         }
     }
 
