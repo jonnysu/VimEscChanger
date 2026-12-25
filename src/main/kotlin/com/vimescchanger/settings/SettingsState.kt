@@ -20,6 +20,7 @@ data class SettingsState(
     var showCaretColor: Boolean = true,
     var showStatusBarWidget: Boolean = true,
     var popupVimNavigation: Boolean = true,
+    var keepDiffEditorOnEscape: Boolean = true,
     var debugLogging: Boolean = false,
     var debounceMs: Int = 150,
     var suppressionMs: Int = 400,

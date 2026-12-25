@@ -49,13 +49,28 @@ class WindowsInputMethodSwitcher : InputMethodSwitcher {
 
     /** Live read from the window's own input context, bypassing the cached logical state. */
     override fun readCurrent(windowHandle: Long): ImState {
-        if (windowHandle == 0L) return ImState.UNKNOWN
         return try {
-            readState(Pointer.createConstant(windowHandle))
+            readStateAny(windowHandle)
         } catch (t: Throwable) {
             VimEscLogger.warn("readCurrent failed", t)
             ImState.UNKNOWN
         }
+    }
+
+    /**
+     * Try several candidate windows and return the first successful IME read.
+     * A transient window (popup / tool window) often has no IME context, so
+     * relying on a single handle fails intermittently in Android Studio.
+     */
+    private fun readStateAny(preferredHandle: Long): ImState {
+        val candidates = LinkedHashSet<Long>()
+        if (preferredHandle != 0L) candidates.add(preferredHandle)
+        user32.GetForegroundWindow()?.let { candidates.add(Pointer.nativeValue(it)) }
+        for (handle in candidates) {
+            val state = readState(Pointer.createConstant(handle))
+            if (state != ImState.UNKNOWN) return state
+        }
+        return ImState.UNKNOWN
     }
 
     override fun switchTo(target: ImTarget, windowHandle: Long): SwitchResult {
@@ -71,12 +86,14 @@ class WindowsInputMethodSwitcher : InputMethodSwitcher {
         }
         return try {
             val desired = if (target == ImTarget.CHINESE) ImState.CHINESE else ImState.ENGLISH
-            val hwnd = Pointer.createConstant(handle)
-            val observed = readState(hwnd)
+            val observed = readStateAny(handle)
 
             // Toggle is a flip: inject only when we are not already at target.
             // Fall back to the logical state when the IMM read is unknown.
             val current = if (observed != ImState.UNKNOWN) observed else logicalState
+            VimEscLogger.info(
+                "switchTo($target): handle=$handle observed=$observed logical=$logicalState current=$current desired=$desired"
+            )
             if (current == desired) {
                 logicalState = desired
                 VimEscLogger.info("switchTo($target): already $desired, no toggle")

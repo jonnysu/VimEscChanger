@@ -33,6 +33,7 @@ class VimEscConfigurable : Configurable {
     private lateinit var caretCb: JCheckBox
     private lateinit var statusCb: JCheckBox
     private lateinit var popupVimCb: JCheckBox
+    private lateinit var keepDiffCb: JCheckBox
     private lateinit var debugCb: JCheckBox
     private lateinit var debounceTf: JTextField
     private lateinit var suppressionTf: JTextField
@@ -58,6 +59,11 @@ class VimEscConfigurable : Configurable {
                 checkBox("Use j/k to navigate popups (instead of search)")
                     .apply { popupVimCb = component }
                     .comment("In File Structure (Ctrl+F12) and other popups, j/k move down/up.")
+            }
+            row {
+                checkBox("Keep diff/compare editor open on ESC")
+                    .apply { keepDiffCb = component }
+                    .comment("ESC will not close Git diff / Compare tabs.")
             }
             row {
                 checkBox("Enable debug logging (idea.log)").apply { debugCb = component }
@@ -102,6 +108,7 @@ class VimEscConfigurable : Configurable {
         caretCb.isSelected = s.showCaretColor
         statusCb.isSelected = s.showStatusBarWidget
         popupVimCb.isSelected = s.popupVimNavigation
+        keepDiffCb.isSelected = s.keepDiffEditorOnEscape
         debugCb.isSelected = s.debugLogging
         debounceTf.text = s.debounceMs.toString()
         suppressionTf.text = s.suppressionMs.toString()
@@ -121,6 +128,7 @@ class VimEscConfigurable : Configurable {
             showCaretColor = caretCb.isSelected,
             showStatusBarWidget = statusCb.isSelected,
             popupVimNavigation = popupVimCb.isSelected,
+            keepDiffEditorOnEscape = keepDiffCb.isSelected,
             debugLogging = debugCb.isSelected,
             debounceMs = debounceTf.text.toIntOrNull() ?: 150,
             suppressionMs = suppressionTf.text.toIntOrNull() ?: 400,

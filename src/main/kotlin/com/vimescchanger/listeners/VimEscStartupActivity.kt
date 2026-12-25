@@ -14,5 +14,6 @@ class VimEscStartupActivity : StartupActivity {
         EscapeImeListener.getInstance()
         PopupVimNavigationListener.getInstance()
         CaretColorPollingService.getInstance()
+        KeepDiffEditorOnEscapeAction.install()
     }
 }

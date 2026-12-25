@@ -4,8 +4,9 @@ import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.project.ProjectManager
+import com.sun.jna.Pointer
 import com.vimescchanger.im.Switchers
-import com.vimescchanger.im.jna.WinWindowHandle
+import com.vimescchanger.im.jna.NativeLibs
 import com.vimescchanger.indicators.IndicatorUpdater
 import com.vimescchanger.model.ImState
 import com.vimescchanger.settings.VimEscSettings
@@ -51,18 +52,18 @@ class CaretColorPollingService : Disposable {
             if (!settings.enabled || !settings.showCaretColor) return
             if (!switcher.isSupported()) return
 
-            // Resolve the HWND on the EDT: the focused component's window is the
-            // one that owns the live IME context. GetForegroundWindow() is unreliable
-            // in Android Studio (tool windows / emulator can be foreground).
+            // Use GetForegroundWindow() (the active IDE window) rather than the
+            // focus owner: on ESC / popup transitions the focus owner can be a
+            // transient JWindow with no IME context. readCurrent tries multiple
+            // candidate handles internally for robustness.
+            val fg = NativeLibs.user32.GetForegroundWindow() ?: return
+            val state = switcher.readCurrent(Pointer.nativeValue(fg))
+            if (state == ImState.UNKNOWN || state == lastState) return
+
+            lastState = state
+            VimEscLogger.info("IME poll -> $state")
             app.invokeLater {
                 if (app.isDisposed) return@invokeLater
-                val handle = WinWindowHandle.ofFocusedComponent()
-                if (handle == 0L) return@invokeLater
-                val state = switcher.readCurrent(handle)
-                if (state == ImState.UNKNOWN || state == lastState) return@invokeLater
-
-                lastState = state
-                VimEscLogger.info("IME poll -> $state")
                 ProjectManager.getInstance().openProjects
                     .filter { !it.isDisposed }
                     .forEach { IndicatorUpdater.update(it, state) }

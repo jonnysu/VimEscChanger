@@ -17,7 +17,10 @@ import java.awt.event.KeyEvent
 @Service(Service.Level.APP)
 class EscapeImeListener : Disposable {
     private val dispatcher = KeyEventDispatcher { e ->
-        if (!e.isConsumed && e.id == KeyEvent.KEY_PRESSED && e.keyCode == KeyEvent.VK_ESCAPE) {
+        // Do not require !e.isConsumed: IdeaVIM / the IDE may mark ESC as
+        // consumed before it reaches this dispatcher. switchTo() is a no-op
+        // when the IME is already English, so reacting to a consumed ESC is safe.
+        if (e.id == KeyEvent.KEY_PRESSED && e.keyCode == KeyEvent.VK_ESCAPE) {
             VimEscCoordinator.onEscape()
         }
         // Never consume: let the event continue to IdeaVIM / the IDE.

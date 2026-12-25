@@ -30,11 +30,12 @@ object VimEscCoordinator {
     /** Called on ESC: ensure the IME is in English (no-op if already English). */
     fun onEscape() {
         if (!settings.enabled) return
-        // Called from the AWT dispatcher on the EDT. Resolve the focused window's
-        // handle rather than relying on GetForegroundWindow(), which in Android
-        // Studio may point at a tool window / emulator instead of the editor.
-        val handle = WinWindowHandle.ofFocusedComponent()
-        val result = switcher.switchTo(ImTarget.ENGLISH, handle)
+        // Do NOT use KeyboardFocusManager.focusOwner here: on ESC, IdeaVim/IDE may
+        // be closing a popup or moving focus, so the focus owner's window can be a
+        // transient JWindow with no IME context, which makes the read fail and the
+        // switch think it is already English. GetForegroundWindow() is the IDE main
+        // window and has the live IME context (see WindowsInputMethodSwitcher).
+        val result = switcher.switchTo(ImTarget.ENGLISH, 0L)
         VimEscLogger.info(
             "onEscape -> ENGLISH ok=${result.ok} observed=${result.observed} detail=${result.detail}"
         )
